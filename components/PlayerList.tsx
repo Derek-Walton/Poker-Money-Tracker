@@ -1,0 +1,41 @@
+'use client'
+import PlayerCard from "./PlayerCard";
+
+interface Player {
+  name: string;
+  amountDeposited: number;
+  depositCount: number;
+}
+
+interface PlayerListProps {
+  players: Player[];
+}
+
+const PlayerList = ({ players }: PlayerListProps) => {
+  // Sort players by amount of times deposited (ascending)
+  const sortedPlayers = [...players].sort((a, b) => a.depositCount - b.depositCount);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-xl font-semibold text-foreground">Player Leaderboard</h2>
+        <span className="text-muted-foreground text-sm">
+          {players.length} {players.length === 1 ? "player" : "players"}
+        </span>
+      </div>
+      <div className="space-y-3">
+        {sortedPlayers.map((player, index) => (
+          <PlayerCard
+            key={player.name}
+            name={player.name}
+            amountDeposited={player.amountDeposited}
+            depositCount={player.depositCount}
+            rank={index + 1}
+          />
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default PlayerList;
