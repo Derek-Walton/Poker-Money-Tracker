@@ -9,19 +9,20 @@ type Player = {
   name: string;
   amountDeposited: number;
   depositCount: number;
+  lastDeposit: number;
 };
 
 // Mock data for demonstration
-const mockPlayers: Player[] = [
-  { name: 'Derek W', amountDeposited: 20, depositCount: 1 },
-  { name: 'Jordan DK', amountDeposited: 150, depositCount: 5 },
-  { name: 'Sam P', amountDeposited: 30, depositCount: 1 },
-  { name: 'Seamus M', amountDeposited: 60, depositCount: 2 },
-  { name: 'Luca B', amountDeposited: 120, depositCount: 4 },
-  { name: 'Pat N', amountDeposited: 30, depositCount: 1 },
-  { name: 'Kai G', amountDeposited: 15, depositCount: 1 },
-  { name: 'George', amountDeposited: 40, depositCount: 2 },
-];
+// const mockPlayers: Player[] = [
+//   { name: 'Derek W', amountDeposited: 20, depositCount: 1 },
+//   { name: 'Jordan DK', amountDeposited: 150, depositCount: 5 },
+//   { name: 'Sam P', amountDeposited: 30, depositCount: 1 },
+//   { name: 'Seamus M', amountDeposited: 60, depositCount: 2 },
+//   { name: 'Luca B', amountDeposited: 120, depositCount: 4 },
+//   { name: 'Pat N', amountDeposited: 30, depositCount: 1 },
+//   { name: 'Kai G', amountDeposited: 15, depositCount: 1 },
+//   { name: 'George', amountDeposited: 40, depositCount: 2 },
+// ];
 
 // const players = mockPlayers;
 
@@ -42,6 +43,7 @@ const Home = () => {
         const date = new Date(transaction.created).getTime();
         // Check if the transaction was within the last 24 hours
         if (date > dateNow - 1000 * 60 * 60 * 24) {
+        // if (date > dateNow - 1000 * 60 * 60 * 48) {
           const name = transaction.counterparty.name;
           const amount = transaction.amount / 100;
 
@@ -49,11 +51,14 @@ const Home = () => {
           if (index !== -1) {
             tempPlayers[index].depositCount++;
             tempPlayers[index].amountDeposited += amount;
+            tempPlayers[index].lastDeposit = date;
+            
           } else {
             tempPlayers.push({
               name: name,
               amountDeposited: amount,
               depositCount: 1,
+              lastDeposit: date
             });
           }
         }

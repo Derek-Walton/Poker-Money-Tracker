@@ -6,6 +6,7 @@ interface PlayerCardProps {
   amountDeposited: number;
   depositCount: number;
   rank: number;
+  lastDeposit: number;
 }
 
 const PlayerCard = ({
@@ -13,6 +14,7 @@ const PlayerCard = ({
   amountDeposited,
   depositCount,
   rank,
+  lastDeposit,
 }: PlayerCardProps) => {
   const getRankStyle = (rank: number) => {
     if (rank === 1)
@@ -53,6 +55,12 @@ const PlayerCard = ({
         {/* Player Info */}
         <div className="flex-1">
           <h3 className="text-foreground font-semibold text-xl">{name}</h3>
+          <p className="text-muted-foreground text-sm">
+            {new Date(lastDeposit).toLocaleTimeString('en-us', {
+              hour: 'numeric',
+              minute: 'numeric',
+            })}
+          </p>
         </div>
 
         {/* Stats */}

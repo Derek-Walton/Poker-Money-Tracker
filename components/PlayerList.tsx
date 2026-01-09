@@ -5,6 +5,7 @@ interface Player {
   name: string;
   amountDeposited: number;
   depositCount: number;
+  lastDeposit: number
 }
 
 interface PlayerListProps {
@@ -13,7 +14,7 @@ interface PlayerListProps {
 
 const PlayerList = ({ players }: PlayerListProps) => {
   // Sort players by amount of times deposited (ascending)
-  const sortedPlayers = [...players].sort((a, b) => a.depositCount - b.depositCount);
+  const sortedPlayers = [...players].sort((a, b) => b.lastDeposit - a.lastDeposit);
 
   return (
     <div className="space-y-4">
@@ -30,7 +31,8 @@ const PlayerList = ({ players }: PlayerListProps) => {
             name={player.name}
             amountDeposited={player.amountDeposited}
             depositCount={player.depositCount}
-            rank={index + 1}
+            rank={sortedPlayers.length - index}
+            lastDeposit={player.lastDeposit}
           />
         ))}
       </div>
