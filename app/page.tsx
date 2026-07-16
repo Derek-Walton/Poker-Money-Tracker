@@ -2,7 +2,7 @@
 import { Spade } from 'lucide-react';
 import GameStats from '@/components/GameStats';
 import PlayerList from '@/components/PlayerList';
-import { getAccountId, getTransactions } from '@/utilities/api';
+import { getTransactions } from '@/utilities/api';
 import { useState, useEffect } from 'react';
 
 type Player = {
@@ -14,31 +14,33 @@ type Player = {
 
 // Mock data for demonstration
 // const mockPlayers: Player[] = [
-//   { name: 'Derek W', amountDeposited: 20, depositCount: 1 },
-//   { name: 'Jordan DK', amountDeposited: 150, depositCount: 5 },
-//   { name: 'Sam P', amountDeposited: 30, depositCount: 1 },
-//   { name: 'Seamus M', amountDeposited: 60, depositCount: 2 },
-//   { name: 'Luca B', amountDeposited: 120, depositCount: 4 },
-//   { name: 'Pat N', amountDeposited: 30, depositCount: 1 },
-//   { name: 'Kai G', amountDeposited: 15, depositCount: 1 },
-//   { name: 'George', amountDeposited: 40, depositCount: 2 },
+//   { name: 'Derek W', amountDeposited: 20, depositCount: 1, lastDeposit: 1767964723585 },
+//   { name: 'Jordan DK', amountDeposited: 150, depositCount: 5, lastDeposit: 1767964723585 },
+//   { name: 'Sam P', amountDeposited: 30, depositCount: 1, lastDeposit: 1767964723585 },
+//   { name: 'Seamus M', amountDeposited: 60, depositCount: 2, lastDeposit: 1767964723585 },
+//   { name: 'Luca B', amountDeposited: 120, depositCount: 4, lastDeposit: 1767964723585 },
+//   { name: 'Pat N', amountDeposited: 30, depositCount: 1, lastDeposit: 1767964723585 },
+//   { name: 'Kai G', amountDeposited: 15, depositCount: 1, lastDeposit: 1767964723585 },
+//   { name: 'George', amountDeposited: 40, depositCount: 2, lastDeposit: 1767964723585 },
 // ];
 
 // const players = mockPlayers;
 
 const date = new Date();
-const dateNow = Date.now();
-
-const accountId = await getAccountId();
+const POLL_INTERVAL_MS = 30_000;
 
 const Home = () => {
   const [players, setPlayers] = useState<Player[]>([]);
+  const [dashboardToken, setDashboardToken] = useState('');
+  const [tokenInput, setTokenInput] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
   const totalDeposited = players.reduce((sum, p) => sum + p.amountDeposited, 0);
 
-  const getTransactionsTest = async () => {
+  const refreshTransactions = async (token: string) => {
     try {
       const tempPlayers: Player[] = [];
-      const transactions = await getTransactions(accountId);
+      const transactions = await getTransactions(token);
+      const dateNow = Date.now();
       for (const transaction of transactions) {
         const date = new Date(transaction.created).getTime();
         // Check if the transaction was within the last 24 hours
@@ -64,26 +66,55 @@ const Home = () => {
         }
       }
       setPlayers(tempPlayers);
+      setErrorMessage('');
     } catch (error) {
       console.error('Error fetching transactions:', error);
+      const message =
+        error instanceof Error ? error.message : 'Unable to load transactions';
+      setErrorMessage(message);
+
+      if (message === 'Incorrect dashboard token') {
+        setDashboardToken('');
+      }
     }
   };
 
   useEffect(() => {
+    if (!dashboardToken) {
+      return;
+    }
+
     const fetchData = async () => {
-      await getTransactionsTest();
+      if (!document.hidden) {
+        await refreshTransactions(dashboardToken);
+      }
     };
-    
+
     fetchData();
-    const interval = setInterval(() => {
-      fetchData();
-    }, 5000);
+    const interval = window.setInterval(fetchData, POLL_INTERVAL_MS);
+    const handleVisibilityChange = () => fetchData();
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
-    return () => clearInterval(interval);
-  }, []);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [dashboardToken]);
 
-  const averagePerPlayer =
-    Math.round((totalDeposited * 100) / players.length) / 100;
+  const submitDashboardToken = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const token = tokenInput.trim();
+
+    if (token) {
+      setErrorMessage('');
+      setDashboardToken(token);
+      setTokenInput('');
+    }
+  };
+
+  const averagePerPlayer = players.length
+    ? Math.round((totalDeposited * 100) / players.length) / 100
+    : 0;
 
   return (
     <div className="min-h-screen bg-background">
@@ -112,6 +143,41 @@ const Home = () => {
       </header>
 
       <main className="container mx-auto px-6 py-10 space-y-10">
+        {!dashboardToken && (
+          <section className="mx-auto max-w-md rounded-lg border border-border p-6">
+            <h2 className="text-lg font-semibold text-foreground">
+              Unlock dashboard
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Enter the dashboard token configured in Cloudflare. It is kept in
+              this browser tab only.
+            </p>
+            <form className="mt-4 space-y-3" onSubmit={submitDashboardToken}>
+              <input
+                aria-label="Dashboard token"
+                autoComplete="current-password"
+                className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground"
+                onChange={(event) => setTokenInput(event.target.value)}
+                required
+                type="password"
+                value={tokenInput}
+              />
+              <button
+                className="w-full rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground"
+                type="submit"
+              >
+                View transactions
+              </button>
+            </form>
+          </section>
+        )}
+
+        {errorMessage && (
+          <p className="text-center text-sm text-red-500" role="alert">
+            {errorMessage}
+          </p>
+        )}
+
         <section>
           <GameStats
             totalDeposited={totalDeposited}

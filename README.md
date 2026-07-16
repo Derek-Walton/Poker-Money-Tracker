@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Poker Money Tracker
 
-## Getting Started
+A statically exported Next.js dashboard hosted on GitHub Pages. A Cloudflare
+Worker keeps the Monzo access token server-side and exposes only the transaction
+data required by the dashboard.
 
-First, run the development server:
+## Security setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Revoke every Monzo token previously committed to this repository before using
+the application. Tokens in Git history and generated assets must be considered
+compromised.
+
+1. Install dependencies with `npm install`.
+2. Confirm `ALLOWED_ORIGIN` in `worker/wrangler.jsonc`. It must not include the
+   repository path because browser origins contain no path.
+3. Authenticate Wrangler with `npx wrangler login`.
+4. Add the Monzo token with
+   `npx wrangler secret put MONZO_ACCESS_TOKEN --config worker/wrangler.jsonc`.
+5. Generate a separate random dashboard token, for example with
+   `openssl rand -base64 32`.
+6. Store it with
+   `npx wrangler secret put DASHBOARD_TOKEN --config worker/wrangler.jsonc`.
+7. Deploy the proxy with `npm run worker:deploy`.
+8. In the GitHub repository, add the Actions variable `NEXT_PUBLIC_API_URL` with
+   `https://poker-money-tracker-api.derekwalton.workers.dev`.
+
+The dashboard asks for `DASHBOARD_TOKEN` when opened. It keeps the value only in
+React state, so refreshing or closing the tab clears it. The Monzo token is
+never sent to the browser.
+
+To rotate an expired Monzo access token, rerun step 4. No source-code change or
+GitHub Pages deployment is required.
+
+## Local development
+
+Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_API_URL` to the local or
+deployed Worker URL. Create `worker/.dev.vars` containing:
+
+```dotenv
+MONZO_ACCESS_TOKEN="your-current-monzo-token"
+DASHBOARD_TOKEN="your-dashboard-token"
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Run the Worker and site in separate terminals:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run worker:dev
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Localhost origins are accepted during development. Production requests are
+restricted to `ALLOWED_ORIGIN` and require the dashboard bearer token.
 
-## Learn More
+## Deployment
 
-To learn more about Next.js, take a look at the following resources:
+Pushes to `main` build the static export and deploy it to GitHub Pages. The
+workflow reads only the public Worker URL from the GitHub Actions variable;
+neither secret is available during the frontend build.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Useful checks:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run lint
+npm run build
+npm run worker:deploy -- --dry-run
+```

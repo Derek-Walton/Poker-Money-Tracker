@@ -31,6 +31,8 @@ jobs:
           static_site_generator: next
 
       - name: Build with Next.js 🏗️
+        env:
+          NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
         run: NODE_ENV=production npx next build
 
       - name: List files  

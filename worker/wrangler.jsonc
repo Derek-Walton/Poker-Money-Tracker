@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "poker-money-tracker-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-07-16",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "ALLOWED_ORIGIN": "https://derek-walton.github.io"
+  },
+  "secrets": {
+    "required": [
+      "DASHBOARD_TOKEN",
+      "MONZO_ACCESS_TOKEN"
+    ]
+  }
+}

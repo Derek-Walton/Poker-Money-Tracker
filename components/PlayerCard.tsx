@@ -9,6 +9,13 @@ interface PlayerCardProps {
   lastDeposit: number;
 }
 
+const nameObj = {
+  'DE KLER J L': 'Jordan De Kler',
+  'WALTON D': 'Derek Walton',
+  'LORCAN MORRISON': 'Lorcan Morrison',
+  '': 'No Name',
+};
+
 const PlayerCard = ({
   name,
   amountDeposited,
@@ -33,6 +40,10 @@ const PlayerCard = ({
       .join('')
       .toUpperCase()
       .slice(0, 2);
+  };
+
+  const nameParser = (name: string) => {
+    if (nameObj[name]) return;
   };
 
   return (
