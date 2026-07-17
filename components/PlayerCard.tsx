@@ -9,7 +9,7 @@ interface PlayerCardProps {
   lastDeposit: number;
 }
 
-const nameObj = {
+const nameObj: Record<string, string> = {
   'DE KLER J L': 'Jordan De Kler',
   'WALTON D': 'Derek Walton',
   'LORCAN MORRISON': 'Lorcan Morrison',
@@ -23,6 +23,8 @@ const PlayerCard = ({
   rank,
   lastDeposit,
 }: PlayerCardProps) => {
+  const displayName = nameObj[name] ?? name;
+
   const getRankStyle = (rank: number) => {
     if (rank === 1)
       return 'bg-poker-gold/20 text-poker-gold border-poker-gold/30';
@@ -42,10 +44,6 @@ const PlayerCard = ({
       .slice(0, 2);
   };
 
-  const nameParser = (name: string) => {
-    if (nameObj[name]) return;
-  };
-
   return (
     <div className="bg-card border border-border rounded-xl p-5 hover:border-poker-emerald/40 transition-all duration-300 hover:shadow-lg hover:shadow-poker-emerald/5">
       <div className="flex items-center gap-4">
@@ -60,12 +58,14 @@ const PlayerCard = ({
 
         {/* Avatar */}
         <div className="w-12 h-12 rounded-full bg-gradient-to-br from-poker-emerald to-poker-emerald-dark flex items-center justify-center text-white font-semibold text-lg">
-          {getInitials(name)}
+          {getInitials(displayName)}
         </div>
 
         {/* Player Info */}
         <div className="flex-1">
-          <h3 className="text-foreground font-semibold text-xl">{name}</h3>
+          <h3 className="text-foreground font-semibold text-xl">
+            {displayName}
+          </h3>
           <p className="text-muted-foreground text-sm">
             {new Date(lastDeposit).toLocaleTimeString('en-us', {
               hour: 'numeric',
