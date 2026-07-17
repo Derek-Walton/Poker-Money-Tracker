@@ -16,17 +16,12 @@ compromised.
 3. Authenticate Wrangler with `npx wrangler login`.
 4. Add the Monzo token with
    `npx wrangler secret put MONZO_ACCESS_TOKEN --config worker/wrangler.jsonc`.
-5. Generate a separate random dashboard token, for example with
-   `openssl rand -base64 32`.
-6. Store it with
-   `npx wrangler secret put DASHBOARD_TOKEN --config worker/wrangler.jsonc`.
-7. Deploy the proxy with `npm run worker:deploy`.
-8. In the GitHub repository, add the Actions variable `NEXT_PUBLIC_API_URL` with
+5. Deploy the proxy with `npm run worker:deploy`.
+6. In the GitHub repository, add the Actions variable `NEXT_PUBLIC_API_URL` with
    `https://poker-money-tracker-api.derekwalton.workers.dev`.
 
-The dashboard asks for `DASHBOARD_TOKEN` when opened. It keeps the value only in
-React state, so refreshing or closing the tab clears it. The Monzo token is
-never sent to the browser.
+The Monzo token is never sent to the browser. The Worker endpoint is public;
+`ALLOWED_ORIGIN` controls browser access but is not authentication.
 
 To rotate an expired Monzo access token, rerun step 4. No source-code change or
 GitHub Pages deployment is required.
@@ -38,7 +33,6 @@ deployed Worker URL. Create `worker/.dev.vars` containing:
 
 ```dotenv
 MONZO_ACCESS_TOKEN="your-current-monzo-token"
-DASHBOARD_TOKEN="your-dashboard-token"
 ```
 
 Run the Worker and site in separate terminals:
@@ -49,13 +43,13 @@ npm run dev
 ```
 
 Localhost origins are accepted during development. Production requests are
-restricted to `ALLOWED_ORIGIN` and require the dashboard bearer token.
+restricted to `ALLOWED_ORIGIN`.
 
 ## Deployment
 
 Pushes to `main` build the static export and deploy it to GitHub Pages. The
 workflow reads only the public Worker URL from the GitHub Actions variable;
-neither secret is available during the frontend build.
+the Monzo secret is not available during the frontend build.
 
 Useful checks:
 

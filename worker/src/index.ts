@@ -1,6 +1,5 @@
 interface Env {
   ALLOWED_ORIGIN: string;
-  DASHBOARD_TOKEN: string;
   MONZO_ACCESS_TOKEN: string;
 }
 
@@ -39,11 +38,6 @@ const worker = {
 
     if (!corsHeaders) {
       return json({ error: 'Origin not allowed' }, 403);
-    }
-
-    const authorization = request.headers.get('Authorization');
-    if (authorization !== `Bearer ${env.DASHBOARD_TOKEN}`) {
-      return json({ error: 'Unauthorized' }, 401, corsHeaders);
     }
 
     const url = new URL(request.url);
@@ -134,7 +128,7 @@ function getCorsHeaders(
   }
 
   return new Headers({
-    'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+    'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Allow-Methods': 'GET, OPTIONS',
     'Access-Control-Allow-Origin': origin,
     'Access-Control-Max-Age': '86400',

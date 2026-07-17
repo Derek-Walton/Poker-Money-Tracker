@@ -10,7 +10,6 @@
   },
   "secrets": {
     "required": [
-      "DASHBOARD_TOKEN",
       "MONZO_ACCESS_TOKEN"
     ]
   }

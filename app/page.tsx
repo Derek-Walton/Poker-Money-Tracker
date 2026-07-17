@@ -31,15 +31,13 @@ const POLL_INTERVAL_MS = 30_000;
 
 const Home = () => {
   const [players, setPlayers] = useState<Player[]>([]);
-  const [dashboardToken, setDashboardToken] = useState('');
-  const [tokenInput, setTokenInput] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const totalDeposited = players.reduce((sum, p) => sum + p.amountDeposited, 0);
 
-  const refreshTransactions = async (token: string) => {
+  const refreshTransactions = async () => {
     try {
       const tempPlayers: Player[] = [];
-      const transactions = await getTransactions(token);
+      const transactions = await getTransactions();
       const dateNow = Date.now();
       for (const transaction of transactions) {
         const date = new Date(transaction.created).getTime();
@@ -69,24 +67,16 @@ const Home = () => {
       setErrorMessage('');
     } catch (error) {
       console.error('Error fetching transactions:', error);
-      const message =
-        error instanceof Error ? error.message : 'Unable to load transactions';
-      setErrorMessage(message);
-
-      if (message === 'Incorrect dashboard token') {
-        setDashboardToken('');
-      }
+      setErrorMessage(
+        error instanceof Error ? error.message : 'Unable to load transactions',
+      );
     }
   };
 
   useEffect(() => {
-    if (!dashboardToken) {
-      return;
-    }
-
     const fetchData = async () => {
       if (!document.hidden) {
-        await refreshTransactions(dashboardToken);
+        await refreshTransactions();
       }
     };
 
@@ -99,18 +89,7 @@ const Home = () => {
       window.clearInterval(interval);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [dashboardToken]);
-
-  const submitDashboardToken = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const token = tokenInput.trim();
-
-    if (token) {
-      setErrorMessage('');
-      setDashboardToken(token);
-      setTokenInput('');
-    }
-  };
+  }, []);
 
   const averagePerPlayer = players.length
     ? Math.round((totalDeposited * 100) / players.length) / 100
@@ -143,35 +122,6 @@ const Home = () => {
       </header>
 
       <main className="container mx-auto px-6 py-10 space-y-10">
-        {!dashboardToken && (
-          <section className="mx-auto max-w-md rounded-lg border border-border p-6">
-            <h2 className="text-lg font-semibold text-foreground">
-              Unlock dashboard
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Enter the dashboard token configured in Cloudflare. It is kept in
-              this browser tab only.
-            </p>
-            <form className="mt-4 space-y-3" onSubmit={submitDashboardToken}>
-              <input
-                aria-label="Dashboard token"
-                autoComplete="current-password"
-                className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground"
-                onChange={(event) => setTokenInput(event.target.value)}
-                required
-                type="password"
-                value={tokenInput}
-              />
-              <button
-                className="w-full rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground"
-                type="submit"
-              >
-                View transactions
-              </button>
-            </form>
-          </section>
-        )}
-
         {errorMessage && (
           <p className="text-center text-sm text-red-500" role="alert">
             {errorMessage}
