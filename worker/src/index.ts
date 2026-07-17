@@ -18,6 +18,7 @@ interface MonzoTransaction {
 
 const MONZO_API_URL = 'https://api.monzo.com';
 const TRANSACTION_WINDOW_MS = 24 * 60 * 60 * 1000;
+const TRANSACTION_PAGE_SIZE = 100;
 
 const worker = {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -98,7 +99,10 @@ async function getTransactions(
   accessToken: string,
   accountId: string,
 ): Promise<MonzoTransaction[]> {
-  const query = new URLSearchParams({ account_id: accountId });
+  const query = new URLSearchParams({
+    account_id: accountId,
+    limit: String(TRANSACTION_PAGE_SIZE),
+  });
   const body = await monzoRequest<{ transactions: MonzoTransaction[] }>(
     `/transactions?${query}`,
     accessToken,

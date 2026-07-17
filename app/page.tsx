@@ -3,6 +3,7 @@ import { Spade } from 'lucide-react';
 import GameStats from '@/components/GameStats';
 import PlayerList from '@/components/PlayerList';
 import { getTransactions } from '@/utilities/api';
+import { getPlayerName } from '@/utilities/playerNames';
 import { useState, useEffect } from 'react';
 
 type Player = {
@@ -28,11 +29,15 @@ type Player = {
 
 const date = new Date();
 const POLL_INTERVAL_MS = 30_000;
+const TRANSACTION_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 const Home = () => {
   const [players, setPlayers] = useState<Player[]>([]);
   const [errorMessage, setErrorMessage] = useState('');
-  const totalDeposited = players.reduce((sum, p) => sum + p.amountDeposited, 0);
+  const totalDeposited =
+    Math.round(
+      players.reduce((sum, player) => sum + player.amountDeposited, 0) * 100,
+    ) / 100 || 0;
 
   const refreshTransactions = async () => {
     try {
@@ -41,10 +46,8 @@ const Home = () => {
       const dateNow = Date.now();
       for (const transaction of transactions) {
         const date = new Date(transaction.created).getTime();
-        // Check if the transaction was within the last 24 hours
-        if (date > dateNow - 1000 * 60 * 60 * 24) {
-        // if (date > dateNow - 1000 * 60 * 60 * 48) {
-          const name = transaction.counterparty.name;
+        if (date > dateNow - TRANSACTION_WINDOW_MS) {
+          const name = getPlayerName(transaction.counterparty.name);
           const amount = transaction.amount / 100;
 
           const index = tempPlayers.findIndex((player) => player.name === name);
@@ -92,7 +95,7 @@ const Home = () => {
   }, []);
 
   const averagePerPlayer = players.length
-    ? Math.round((totalDeposited * 100) / players.length) / 100
+    ? Math.round((totalDeposited * 100) / players.length) / 100 || 0
     : 0;
 
   return (
@@ -113,7 +116,6 @@ const Home = () => {
                 {date.toLocaleDateString('en-us', {
                   month: 'long',
                   day: 'numeric',
-                  year: 'numeric',
                 })}
               </p>
             </div>

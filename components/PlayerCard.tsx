@@ -9,13 +9,6 @@ interface PlayerCardProps {
   lastDeposit: number;
 }
 
-const nameObj: Record<string, string> = {
-  'DE KLER J L': 'Jordan De Kler',
-  'WALTON D': 'Derek Walton',
-  'LORCAN MORRISON': 'Lorcan Morrison',
-  '': 'No Name',
-};
-
 const PlayerCard = ({
   name,
   amountDeposited,
@@ -23,7 +16,8 @@ const PlayerCard = ({
   rank,
   lastDeposit,
 }: PlayerCardProps) => {
-  const displayName = nameObj[name] ?? name;
+  const isWithdrawal = amountDeposited < 0;
+  const transactionLabel = isWithdrawal ? 'Withdrawn' : 'Deposited';
 
   const getRankStyle = (rank: number) => {
     if (rank === 1)
@@ -58,13 +52,13 @@ const PlayerCard = ({
 
         {/* Avatar */}
         <div className="w-12 h-12 rounded-full bg-gradient-to-br from-poker-emerald to-poker-emerald-dark flex items-center justify-center text-white font-semibold text-lg">
-          {getInitials(displayName)}
+          {getInitials(name)}
         </div>
 
         {/* Player Info */}
         <div className="flex-1">
           <h3 className="text-foreground font-semibold text-xl">
-            {displayName}
+            {name}
           </h3>
           <p className="text-muted-foreground text-sm">
             {new Date(lastDeposit).toLocaleTimeString('en-us', {
@@ -79,10 +73,12 @@ const PlayerCard = ({
           <div className="text-right">
             <div className="flex items-center gap-2 text-muted-foreground text-xs uppercase tracking-wider mb-1">
               <Coins className="w-3 h-3" />
-              <span>Deposited</span>
+              <span>{transactionLabel}</span>
             </div>
-            <p className="text-poker-gold font-bold text-xl">
-              £{amountDeposited.toLocaleString()}
+            <p
+              className={`${isWithdrawal ? 'text-poker-emerald' : 'text-poker-gold'} font-bold text-xl`}
+            >
+              £{Math.abs(amountDeposited).toLocaleString()}
             </p>
           </div>
           <div className="text-right">
@@ -90,7 +86,9 @@ const PlayerCard = ({
               <RefreshCw className="w-3 h-3" />
               <span>Deposits</span>
             </div>
-            <p className="text-poker-emerald font-bold text-xl">
+            <p
+              className="text-poker-emerald font-bold text-xl"
+            >
               {depositCount}
             </p>
           </div>
