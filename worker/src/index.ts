@@ -1,6 +1,7 @@
 interface Env {
   ALLOWED_ORIGIN: string;
   MONZO_ACCESS_TOKEN: string;
+  TRANSACTION_WINDOW_HOURS: string;
 }
 
 interface MonzoAccount {
@@ -17,7 +18,6 @@ interface MonzoTransaction {
 }
 
 const MONZO_API_URL = 'https://api.monzo.com';
-const TRANSACTION_WINDOW_MS = 24 * 60 * 60 * 1000;
 const TRANSACTION_PAGE_SIZE = 100;
 
 const worker = {
@@ -47,6 +47,12 @@ const worker = {
     }
 
     try {
+      const transactionWindowHours = Number(env.TRANSACTION_WINDOW_HOURS);
+      if (!Number.isFinite(transactionWindowHours) || transactionWindowHours <= 0) {
+        throw new Error('TRANSACTION_WINDOW_HOURS must be a positive number');
+      }
+
+      const transactionWindowMs = transactionWindowHours * 60 * 60 * 1000;
       const accountId = await getAccountId(env.MONZO_ACCESS_TOKEN);
       const transactions = await getTransactions(
         env.MONZO_ACCESS_TOKEN,
@@ -59,7 +65,7 @@ const worker = {
             .filter(
               (transaction) =>
                 new Date(transaction.created).getTime() >
-                Date.now() - TRANSACTION_WINDOW_MS,
+                Date.now() - transactionWindowMs,
             )
             .map((transaction) => ({
               amount: transaction.amount,

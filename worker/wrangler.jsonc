@@ -6,7 +6,8 @@
   "workers_dev": true,
   "preview_urls": false,
   "vars": {
-    "ALLOWED_ORIGIN": "https://derek-walton.github.io"
+    "ALLOWED_ORIGIN": "https://derek-walton.github.io",
+    "TRANSACTION_WINDOW_HOURS": "24"
   },
   "secrets": {
     "required": [

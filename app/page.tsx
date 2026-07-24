@@ -29,7 +29,6 @@ type Player = {
 
 const date = new Date();
 const POLL_INTERVAL_MS = 30_000;
-const TRANSACTION_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 const Home = () => {
   const [players, setPlayers] = useState<Player[]>([]);
@@ -43,27 +42,23 @@ const Home = () => {
     try {
       const tempPlayers: Player[] = [];
       const transactions = await getTransactions();
-      const dateNow = Date.now();
       for (const transaction of transactions) {
         const date = new Date(transaction.created).getTime();
-        if (date > dateNow - TRANSACTION_WINDOW_MS) {
-          const name = getPlayerName(transaction.counterparty.name);
-          const amount = transaction.amount / 100;
+        const name = getPlayerName(transaction.counterparty.name);
+        const amount = transaction.amount / 100;
 
-          const index = tempPlayers.findIndex((player) => player.name === name);
-          if (index !== -1) {
-            tempPlayers[index].depositCount++;
-            tempPlayers[index].amountDeposited += amount;
-            tempPlayers[index].lastDeposit = date;
-            
-          } else {
-            tempPlayers.push({
-              name: name,
-              amountDeposited: amount,
-              depositCount: 1,
-              lastDeposit: date
-            });
-          }
+        const index = tempPlayers.findIndex((player) => player.name === name);
+        if (index !== -1) {
+          tempPlayers[index].depositCount++;
+          tempPlayers[index].amountDeposited += amount;
+          tempPlayers[index].lastDeposit = date;
+        } else {
+          tempPlayers.push({
+            name: name,
+            amountDeposited: amount,
+            depositCount: 1,
+            lastDeposit: date,
+          });
         }
       }
       setPlayers(tempPlayers);
