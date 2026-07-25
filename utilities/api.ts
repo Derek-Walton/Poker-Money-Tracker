@@ -6,6 +6,11 @@ export type Transaction = {
   };
 };
 
+export type TransactionResponse = {
+  transactions: Transaction[];
+  transactionWindowHours: number;
+};
+
 const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
 export class ApiError extends Error {
@@ -18,7 +23,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function getTransactions(): Promise<Transaction[]> {
+export async function getTransactions(): Promise<TransactionResponse> {
   if (!apiUrl) {
     throw new Error('NEXT_PUBLIC_API_URL is not configured');
   }
@@ -34,6 +39,5 @@ export async function getTransactions(): Promise<Transaction[]> {
     );
   }
 
-  const body = (await response.json()) as { transactions: Transaction[] };
-  return body.transactions;
+  return response.json() as Promise<TransactionResponse>;
 }

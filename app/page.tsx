@@ -34,6 +34,9 @@ const Home = () => {
   const [players, setPlayers] = useState<Player[]>([]);
   const [errorMessage, setErrorMessage] = useState('');
   const [showRecoveryModal, setShowRecoveryModal] = useState(false);
+  const [transactionWindowHours, setTransactionWindowHours] = useState<
+    number | null
+  >(null);
   const totalDeposited =
     Math.round(
       players.reduce((sum, player) => sum + player.amountDeposited, 0) * 100,
@@ -42,7 +45,8 @@ const Home = () => {
   const refreshTransactions = async () => {
     try {
       const tempPlayers: Player[] = [];
-      const transactions = await getTransactions();
+      const response = await getTransactions();
+      const transactions = response.transactions;
       for (const transaction of transactions) {
         const date = new Date(transaction.created).getTime();
         const name = getPlayerName(transaction.counterparty.name);
@@ -65,6 +69,7 @@ const Home = () => {
         }
       }
       setPlayers(tempPlayers);
+      setTransactionWindowHours(response.transactionWindowHours);
       setErrorMessage('');
       setShowRecoveryModal(false);
     } catch (error) {
@@ -99,6 +104,11 @@ const Home = () => {
   const averagePerPlayer = players.length
     ? Math.round((totalDeposited * 100) / players.length) / 100 || 0
     : 0;
+  const transactionWindowLabel = transactionWindowHours
+    ? transactionWindowHours % 24 === 0
+      ? `${transactionWindowHours / 24} ${transactionWindowHours === 24 ? 'day' : 'days'}`
+      : `${transactionWindowHours} ${transactionWindowHours === 1 ? 'hour' : 'hours'}`
+    : null;
 
   return (
     <div className="min-h-screen bg-background">
@@ -119,6 +129,7 @@ const Home = () => {
                   month: 'long',
                   day: 'numeric',
                 })}
+                {transactionWindowLabel && ` • ${transactionWindowLabel}`}
               </p>
             </div>
           </div>

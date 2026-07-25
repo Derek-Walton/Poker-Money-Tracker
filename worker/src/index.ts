@@ -61,6 +61,7 @@ const worker = {
 
       return json(
         {
+          transactionWindowHours,
           transactions: transactions
             .filter(
               (transaction) =>
