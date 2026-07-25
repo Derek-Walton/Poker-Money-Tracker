@@ -8,6 +8,16 @@ export type Transaction = {
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
 export async function getTransactions(): Promise<Transaction[]> {
   if (!apiUrl) {
     throw new Error('NEXT_PUBLIC_API_URL is not configured');
@@ -18,7 +28,10 @@ export async function getTransactions(): Promise<Transaction[]> {
   });
 
   if (!response.ok) {
-    throw new Error(`API request failed with status ${response.status}`);
+    throw new ApiError(
+      `API request failed with status ${response.status}`,
+      response.status,
+    );
   }
 
   const body = (await response.json()) as { transactions: Transaction[] };

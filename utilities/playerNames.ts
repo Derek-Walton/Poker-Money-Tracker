@@ -13,6 +13,7 @@ const PLAYER_NAME_ALIASES: Record<string, string> = {
   'PORTER SM': 'Sam Porter',
   'SAM PORTER': 'Sam Porter',
   'ROOT SYSTEM LIMITED': 'Ciaran Murdoch',
+  'C MURDOCH': 'Ciaran Murdoch',
   'CIARAN MURDOCH': 'Ciaran Murdoch',
 };
 

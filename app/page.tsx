@@ -1,8 +1,8 @@
 'use client';
-import { Spade } from 'lucide-react';
+import { ExternalLink, Spade, TriangleAlert, X } from 'lucide-react';
 import GameStats from '@/components/GameStats';
 import PlayerList from '@/components/PlayerList';
-import { getTransactions } from '@/utilities/api';
+import { ApiError, getTransactions } from '@/utilities/api';
 import { getPlayerName } from '@/utilities/playerNames';
 import { useState, useEffect } from 'react';
 
@@ -33,6 +33,7 @@ const POLL_INTERVAL_MS = 30_000;
 const Home = () => {
   const [players, setPlayers] = useState<Player[]>([]);
   const [errorMessage, setErrorMessage] = useState('');
+  const [showRecoveryModal, setShowRecoveryModal] = useState(false);
   const totalDeposited =
     Math.round(
       players.reduce((sum, player) => sum + player.amountDeposited, 0) * 100,
@@ -63,8 +64,12 @@ const Home = () => {
       }
       setPlayers(tempPlayers);
       setErrorMessage('');
+      setShowRecoveryModal(false);
     } catch (error) {
       console.error('Error fetching transactions:', error);
+      if (error instanceof ApiError && error.status === 502) {
+        setShowRecoveryModal(true);
+      }
       setErrorMessage(
         error instanceof Error ? error.message : 'Unable to load transactions',
       );
@@ -145,6 +150,67 @@ const Home = () => {
           </p>
         </div>
       </footer>
+
+      {showRecoveryModal && (
+        <div
+          aria-labelledby="recovery-title"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          role="dialog"
+        >
+          <div className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-2xl">
+            <button
+              aria-label="Close recovery dialog"
+              className="absolute right-4 top-4 rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              onClick={() => setShowRecoveryModal(false)}
+              type="button"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-poker-gold/15 text-poker-gold">
+              <TriangleAlert className="h-6 w-6" />
+            </div>
+            <h2 className="mt-4 text-xl font-semibold" id="recovery-title">
+              Transaction service unavailable
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              The Worker could not retrieve transactions from Monzo. Check that
+              the Monzo access token is active, then update the Worker secret if
+              necessary.
+            </p>
+
+            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              <a
+                className="flex items-center justify-between rounded-xl border border-border bg-background px-4 py-3 font-medium transition-colors hover:border-poker-emerald/60"
+                href="https://developers.monzo.com/"
+                rel="noreferrer"
+                target="_blank"
+              >
+                Monzo Developer Tools
+                <ExternalLink className="h-4 w-4 text-muted-foreground" />
+              </a>
+              <a
+                className="flex items-center justify-between rounded-xl border border-border bg-background px-4 py-3 font-medium transition-colors hover:border-poker-emerald/60"
+                href="https://dash.cloudflare.com/"
+                rel="noreferrer"
+                target="_blank"
+              >
+                Cloudflare Dashboard
+                <ExternalLink className="h-4 w-4 text-muted-foreground" />
+              </a>
+            </div>
+
+            <button
+              className="mt-4 w-full rounded-xl bg-primary px-4 py-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+              onClick={() => setShowRecoveryModal(false)}
+              type="button"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
