@@ -21,7 +21,7 @@ compromised.
    `https://poker-money-tracker-api.derekwalton.workers.dev`.
 
 `TRANSACTION_WINDOW_HOURS` controls how many hours of transactions are returned.
-It defaults to `24` in `worker/wrangler.jsonc`. To change it without rebuilding
+It defaults to `12` in `worker/wrangler.jsonc`. To change it without rebuilding
 GitHub Pages, edit the Worker variable under **Settings > Variables and Secrets**
 in Cloudflare and deploy the new Worker version. For example, use `10` for the
 last ten hours. A later Wrangler deployment will restore the value from
