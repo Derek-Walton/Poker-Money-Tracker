@@ -50,14 +50,16 @@ const Home = () => {
 
         const index = tempPlayers.findIndex((player) => player.name === name);
         if (index !== -1) {
-          tempPlayers[index].depositCount++;
+          if (amount > 0) {
+            tempPlayers[index].depositCount++;
+          }
           tempPlayers[index].amountDeposited += amount;
           tempPlayers[index].lastDeposit = date;
         } else {
           tempPlayers.push({
             name: name,
             amountDeposited: amount,
-            depositCount: 1,
+            depositCount: amount > 0 ? 1 : 0,
             lastDeposit: date,
           });
         }
