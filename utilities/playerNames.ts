@@ -15,6 +15,8 @@ const PLAYER_NAME_ALIASES: Record<string, string> = {
   'ROOT SYSTEM LIMITED': 'Ciaran Murdoch',
   'C MURDOCH': 'Ciaran Murdoch',
   'CIARAN MURDOCH': 'Ciaran Murdoch',
+  'BARTLETT E': 'Ethan Bartlett',
+  'E J BARTLETT': 'Ethan Bartlett',
 };
 
 export function getPlayerName(name: string): string {
