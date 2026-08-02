@@ -53,10 +53,14 @@ const worker = {
       }
 
       const transactionWindowMs = transactionWindowHours * 60 * 60 * 1000;
+      const transactionWindowStart = new Date(
+        Date.now() - transactionWindowMs,
+      ).toISOString();
       const accountId = await getAccountId(env.MONZO_ACCESS_TOKEN);
       const transactions = await getTransactions(
         env.MONZO_ACCESS_TOKEN,
         accountId,
+        transactionWindowStart,
       );
 
       return json(
@@ -105,10 +109,12 @@ async function getAccountId(accessToken: string): Promise<string> {
 async function getTransactions(
   accessToken: string,
   accountId: string,
+  since: string,
 ): Promise<MonzoTransaction[]> {
   const query = new URLSearchParams({
     account_id: accountId,
     limit: String(TRANSACTION_PAGE_SIZE),
+    since,
   });
   const body = await monzoRequest<{ transactions: MonzoTransaction[] }>(
     `/transactions?${query}`,
