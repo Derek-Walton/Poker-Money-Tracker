@@ -9,20 +9,22 @@ import { useState, useEffect } from 'react';
 type Player = {
   name: string;
   amountDeposited: number;
+  totalDeposited: number;
+  totalSent: number;
   depositCount: number;
   lastDeposit: number;
 };
 
 // Mock data for demonstration
 // const mockPlayers: Player[] = [
-//   { name: 'Derek W', amountDeposited: 20, depositCount: 1, lastDeposit: 1767964723585 },
-//   { name: 'Jordan DK', amountDeposited: 150, depositCount: 5, lastDeposit: 1767964723585 },
-//   { name: 'Sam P', amountDeposited: 30, depositCount: 1, lastDeposit: 1767964723585 },
-//   { name: 'Seamus M', amountDeposited: 60, depositCount: 2, lastDeposit: 1767964723585 },
-//   { name: 'Luca B', amountDeposited: 120, depositCount: 4, lastDeposit: 1767964723585 },
-//   { name: 'Pat N', amountDeposited: 30, depositCount: 1, lastDeposit: 1767964723585 },
-//   { name: 'Kai G', amountDeposited: 15, depositCount: 1, lastDeposit: 1767964723585 },
-//   { name: 'George', amountDeposited: 40, depositCount: 2, lastDeposit: 1767964723585 },
+//   { name: 'Derek W', amountDeposited: 20, totalDeposited: 50, totalSent: 30, depositCount: 1, lastDeposit: 1767964723585 },
+//   { name: 'Jordan DK', amountDeposited: 150, totalDeposited: 150, totalSent: 0, depositCount: 5, lastDeposit: 1767964723585 },
+//   { name: 'Sam P', amountDeposited: 30, totalDeposited: 30, totalSent: 0, depositCount: 1, lastDeposit: 1767964723585 },
+//   { name: 'Seamus M', amountDeposited: 60, totalDeposited: 60, totalSent: 0, depositCount: 2, lastDeposit: 1767964723585 },
+//   { name: 'Luca B', amountDeposited: 120, totalDeposited: 120, totalSent: 0, depositCount: 4, lastDeposit: 1767964723585 },
+//   { name: 'Pat N', amountDeposited: 30, totalDeposited: 30, totalSent: 0, depositCount: 1, lastDeposit: 1767964723585 },
+//   { name: 'Kai G', amountDeposited: 15, totalDeposited: 15, totalSent: 0, depositCount: 1, lastDeposit: 1767964723585 },
+//   { name: 'George', amountDeposited: 40, totalDeposited: 40, totalSent: 0, depositCount: 2, lastDeposit: 1767964723585 },
 // ];
 
 // const players = mockPlayers;
@@ -51,11 +53,15 @@ const Home = () => {
         const date = new Date(transaction.created).getTime();
         const name = getPlayerName(transaction.counterparty.name);
         const amount = transaction.amount / 100;
+        const isDeposit = amount > 0;
 
         const index = tempPlayers.findIndex((player) => player.name === name);
         if (index !== -1) {
-          if (amount > 0) {
+          if (isDeposit) {
             tempPlayers[index].depositCount++;
+            tempPlayers[index].totalDeposited += amount;
+          } else {
+            tempPlayers[index].totalSent += Math.abs(amount);
           }
           tempPlayers[index].amountDeposited += amount;
           tempPlayers[index].lastDeposit = date;
@@ -63,7 +69,9 @@ const Home = () => {
           tempPlayers.push({
             name: name,
             amountDeposited: amount,
-            depositCount: amount > 0 ? 1 : 0,
+            totalDeposited: isDeposit ? amount : 0,
+            totalSent: isDeposit ? 0 : Math.abs(amount),
+            depositCount: isDeposit ? 1 : 0,
             lastDeposit: date,
           });
         }

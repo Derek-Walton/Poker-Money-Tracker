@@ -4,6 +4,8 @@ import PlayerCard from "./PlayerCard";
 interface Player {
   name: string;
   amountDeposited: number;
+  totalDeposited: number;
+  totalSent: number;
   depositCount: number;
   lastDeposit: number
 }
@@ -30,6 +32,8 @@ const PlayerList = ({ players }: PlayerListProps) => {
             key={player.name}
             name={player.name}
             amountDeposited={player.amountDeposited}
+            totalDeposited={player.totalDeposited}
+            totalSent={player.totalSent}
             depositCount={player.depositCount}
             rank={sortedPlayers.length - index}
             lastDeposit={player.lastDeposit}

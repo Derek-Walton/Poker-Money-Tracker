@@ -1,9 +1,11 @@
 'use client';
-import { Coins, RefreshCw } from 'lucide-react';
+import { Coins, RefreshCw, Send, TrendingUp } from 'lucide-react';
 
 interface PlayerCardProps {
   name: string;
   amountDeposited: number;
+  totalDeposited: number;
+  totalSent: number;
   depositCount: number;
   rank: number;
   lastDeposit: number;
@@ -12,12 +14,24 @@ interface PlayerCardProps {
 const PlayerCard = ({
   name,
   amountDeposited,
+  totalDeposited,
+  totalSent,
   depositCount,
   rank,
   lastDeposit,
 }: PlayerCardProps) => {
-  const isWithdrawal = amountDeposited < 0;
-  const transactionLabel = isWithdrawal ? 'Withdrawn' : 'Deposited';
+  const isProfit = amountDeposited < 0;
+  const isLoss = amountDeposited > 0;
+  const profitLabel = isProfit ? 'Profit' : isLoss ? 'Loss' : 'Break Even';
+  const profitColor = isProfit
+    ? 'text-poker-emerald'
+    : isLoss
+      ? 'text-poker-gold'
+      : 'text-muted-foreground';
+  const profitValue =
+    isProfit || isLoss
+      ? `${isProfit ? '+' : '-'}£${Math.abs(amountDeposited).toLocaleString()}`
+      : '£0';
 
   const getRankStyle = (rank: number) => {
     if (rank === 1)
@@ -69,16 +83,32 @@ const PlayerCard = ({
         </div>
 
         {/* Stats */}
-        <div className="flex gap-6">
+        <div className="flex flex-wrap justify-end gap-4 sm:gap-6">
+          <div className="text-right">
+            <div className="flex items-center gap-2 text-muted-foreground text-xs uppercase tracking-wider mb-1">
+              <TrendingUp className="w-3 h-3" />
+              <span>{profitLabel}</span>
+            </div>
+            <p className={`${profitColor} font-bold text-2xl`}>
+              {profitValue}
+            </p>
+          </div>
           <div className="text-right">
             <div className="flex items-center gap-2 text-muted-foreground text-xs uppercase tracking-wider mb-1">
               <Coins className="w-3 h-3" />
-              <span>{transactionLabel}</span>
+              <span>Total Deposited</span>
             </div>
-            <p
-              className={`${isWithdrawal ? 'text-poker-emerald' : 'text-poker-gold'} font-bold text-xl`}
-            >
-              £{Math.abs(amountDeposited).toLocaleString()}
+            <p className="text-poker-gold font-semibold text-lg">
+              £{totalDeposited.toLocaleString()}
+            </p>
+          </div>
+          <div className="text-right">
+            <div className="flex items-center gap-2 text-muted-foreground text-xs uppercase tracking-wider mb-1">
+              <Send className="w-3 h-3" />
+              <span>Total Sent</span>
+            </div>
+            <p className="text-poker-emerald font-semibold text-lg">
+              £{totalSent.toLocaleString()}
             </p>
           </div>
           <div className="text-right">
