@@ -1,5 +1,5 @@
 'use client';
-import { useState, type ComponentType } from 'react';
+import { type ComponentType } from 'react';
 import { ChevronDown, ChevronUp, Coins, RefreshCw, Send, TrendingUp } from 'lucide-react';
 
 interface PlayerCardProps {
@@ -10,6 +10,8 @@ interface PlayerCardProps {
   depositCount: number;
   rank: number;
   lastDeposit: number;
+  expanded: boolean;
+  onToggle: () => void;
 }
 
 type StatBlockProps = {
@@ -37,8 +39,9 @@ const PlayerCard = ({
   depositCount,
   rank,
   lastDeposit,
+  expanded,
+  onToggle,
 }: PlayerCardProps) => {
-  const [showBreakdown, setShowBreakdown] = useState(false);
   const isProfit = amountDeposited < 0;
   const isLoss = amountDeposited > 0;
   const profitLabel = isProfit ? 'Profit' : isLoss ? 'Loss' : 'Break Even';
@@ -107,7 +110,7 @@ const PlayerCard = ({
             icon={TrendingUp}
             label={profitLabel}
             value={profitValue}
-            valueClassName={`${profitColor} font-bold text-2xl`}
+            valueClassName={`${profitColor} font-bold text-xl`}
           />
           <StatBlock
             icon={Coins}
@@ -142,13 +145,13 @@ const PlayerCard = ({
           </div>
           <button
             aria-controls="deposit-breakdown"
-            aria-expanded={showBreakdown}
-            aria-label={showBreakdown ? 'Hide deposit breakdown' : 'Show deposit breakdown'}
+            aria-expanded={expanded}
+            aria-label={expanded ? 'Hide deposit breakdown' : 'Show deposit breakdown'}
             className="flex items-center justify-center w-9 h-9 rounded-full border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            onClick={() => setShowBreakdown((open) => !open)}
+            onClick={onToggle}
             type="button"
           >
-            {showBreakdown ? (
+            {expanded ? (
               <ChevronUp className="w-4 h-4" />
             ) : (
               <ChevronDown className="w-4 h-4" />
@@ -158,7 +161,7 @@ const PlayerCard = ({
       </div>
 
       {/* Breakdown - Mobile expandable */}
-      {showBreakdown && (
+      {expanded && (
         <div
           id="deposit-breakdown"
           className="sm:hidden mt-4 border-t border-border pt-4 space-y-3"

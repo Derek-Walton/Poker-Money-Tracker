@@ -1,5 +1,5 @@
 'use client';
-import { ExternalLink, Spade, TriangleAlert, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, ExternalLink, Spade, TriangleAlert, X } from 'lucide-react';
 import GameStats from '@/components/GameStats';
 import PlayerList from '@/components/PlayerList';
 import { ApiError, getTransactions } from '@/utilities/api';
@@ -39,10 +39,32 @@ const Home = () => {
   const [transactionWindowHours, setTransactionWindowHours] = useState<
     number | null
   >(null);
+  const [expandedPlayers, setExpandedPlayers] = useState<Set<string>>(
+    () => new Set(),
+  );
   const totalDeposited =
     Math.round(
       players.reduce((sum, player) => sum + player.amountDeposited, 0) * 100,
     ) / 100 || 0;
+
+  const allExpanded =
+    players.length > 0 && expandedPlayers.size === players.length;
+
+  const togglePlayer = (name: string) => {
+    setExpandedPlayers((prev) => {
+      const next = new Set(prev);
+      if (next.has(name)) {
+        next.delete(name);
+      } else {
+        next.add(name);
+      }
+      return next;
+    });
+  };
+
+  const setAllExpanded = (expanded: boolean) => {
+    setExpandedPlayers(expanded ? new Set(players.map((p) => p.name)) : new Set());
+  };
 
   const refreshTransactions = async () => {
     try {
@@ -160,12 +182,36 @@ const Home = () => {
         </section>
 
         <section>
-          <PlayerList players={players} />
+          <PlayerList
+            players={players}
+            expandedPlayers={expandedPlayers}
+            onTogglePlayer={togglePlayer}
+          />
         </section>
       </main>
 
       <footer className="border-t border-border mt-auto">
-        <div className="container mx-auto px-6 py-6">
+        <div className="container mx-auto px-6 py-6 flex flex-col items-center gap-4">
+          <div className="flex items-center gap-2 sm:hidden">
+            <button
+              className="flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-poker-emerald/60"
+              disabled={allExpanded}
+              onClick={() => setAllExpanded(true)}
+              type="button"
+            >
+              <ChevronDown className="w-4 h-4" />
+              Expand all
+            </button>
+            <button
+              className="flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-poker-emerald/60"
+              disabled={expandedPlayers.size === 0}
+              onClick={() => setAllExpanded(false)}
+              type="button"
+            >
+              <ChevronUp className="w-4 h-4" />
+              Collapse all
+            </button>
+          </div>
           <p className="text-center text-muted-foreground text-sm">
             Poker Game Tracker • All deposits are tracked in real-time
           </p>

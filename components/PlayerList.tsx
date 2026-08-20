@@ -12,9 +12,15 @@ interface Player {
 
 interface PlayerListProps {
   players: Player[];
+  expandedPlayers: Set<string>;
+  onTogglePlayer: (name: string) => void;
 }
 
-const PlayerList = ({ players }: PlayerListProps) => {
+const PlayerList = ({
+  players,
+  expandedPlayers,
+  onTogglePlayer,
+}: PlayerListProps) => {
   // Sort players by amount of times deposited (ascending)
   const sortedPlayers = [...players].sort((a, b) => b.lastDeposit - a.lastDeposit);
 
@@ -37,6 +43,8 @@ const PlayerList = ({ players }: PlayerListProps) => {
             depositCount={player.depositCount}
             rank={sortedPlayers.length - index}
             lastDeposit={player.lastDeposit}
+            expanded={expandedPlayers.has(player.name)}
+            onToggle={() => onTogglePlayer(player.name)}
           />
         ))}
       </div>
