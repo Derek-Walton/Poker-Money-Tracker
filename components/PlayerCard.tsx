@@ -161,31 +161,46 @@ const PlayerCard = ({
       {showBreakdown && (
         <div
           id="deposit-breakdown"
-          className="sm:hidden mt-4 grid grid-cols-2 gap-3 border-t border-border pt-4"
+          className="sm:hidden mt-4 border-t border-border pt-4 space-y-3"
         >
-          <div className="flex items-center gap-3 rounded-xl border border-border bg-background/50 p-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-poker-gold/15 text-poker-gold">
-              <Coins className="w-4 h-4" />
+          <div className="grid grid-cols-2 gap-3">
+            <div className="flex items-center gap-3 rounded-xl border border-border bg-background/50 p-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-poker-gold/15 text-poker-gold">
+                <Coins className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="text-muted-foreground text-[10px] uppercase tracking-wider">
+                  Total Deposited
+                </p>
+                <p className="text-poker-gold font-semibold text-lg">
+                  £{totalDeposited.toLocaleString()}
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-muted-foreground text-[10px] uppercase tracking-wider">
-                Total Deposited
-              </p>
-              <p className="text-poker-gold font-semibold text-lg">
-                £{totalDeposited.toLocaleString()}
-              </p>
+            <div className="flex items-center gap-3 rounded-xl border border-border bg-background/50 p-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-poker-emerald/15 text-poker-emerald">
+                <Send className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="text-muted-foreground text-[10px] uppercase tracking-wider">
+                  Total Sent
+                </p>
+                <p className="text-poker-emerald font-semibold text-lg">
+                  £{totalSent.toLocaleString()}
+                </p>
+              </div>
             </div>
           </div>
           <div className="flex items-center gap-3 rounded-xl border border-border bg-background/50 p-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-poker-emerald/15 text-poker-emerald">
-              <Send className="w-4 h-4" />
+              <RefreshCw className="w-4 h-4" />
             </div>
             <div>
               <p className="text-muted-foreground text-[10px] uppercase tracking-wider">
-                Total Sent
+                Deposits
               </p>
-              <p className="text-poker-emerald font-semibold text-lg">
-                £{totalSent.toLocaleString()}
+              <p className="text-poker-emerald font-bold text-lg">
+                {depositCount}
               </p>
             </div>
           </div>
