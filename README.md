@@ -65,3 +65,4 @@ npm run lint
 npm run build
 npm run worker:deploy -- --dry-run
 ```
+
