@@ -9,6 +9,7 @@ const PLAYER_NAME_ALIASES: Record<string, string> = {
   'PARAD-BRO J': 'Jack Paradise Brown',
   'JACK PARADISE BROWN': 'Jack Paradise Brown',
   'MR H L NEWTON': 'Harvey Newton',
+  'H NEWTON': 'Harvey Newton',
   'HARVEY NEWTON': 'Harvey Newton',
   'PORTER SM': 'Sam Porter',
   'SAM PORTER': 'Sam Porter',
